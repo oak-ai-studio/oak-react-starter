@@ -1,16 +1,8 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { Prisma } from "@prisma/client"
 
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -21,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { BrandCreateDialog } from "@/components/dashboard/brand-create-dialog"
+import { BrandEditDialog } from "@/components/dashboard/brand-edit-dialog"
 import { canManageBrand, getManageableBrandIds } from "@/lib/auth/authorization"
 import { getCurrentSession } from "@/lib/auth/session"
 import { db } from "@/lib/db"
@@ -73,17 +66,32 @@ async function updateBrand(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim()
   const slug = String(formData.get("slug") ?? "").trim()
 
-  if (!brandId || !name || !slug) return
+  if (!brandId || !name || !slug) {
+    return { ok: false, message: "Name and slug are required." }
+  }
 
   const allowed = await canManageBrand(session.user.id, session.user.role, brandId)
-  if (!allowed) return
+  if (!allowed) {
+    return { ok: false, message: "You are not allowed to edit this brand." }
+  }
 
-  await db.brand.update({
-    where: { id: brandId },
-    data: { name, slug },
-  })
+  try {
+    await db.brand.update({
+      where: { id: brandId },
+      data: { name, slug },
+    })
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return { ok: false, message: "Slug already exists." }
+    }
+    return { ok: false, message: "Failed to update brand." }
+  }
 
   revalidatePath("/brands")
+  return { ok: true, message: "Brand updated." }
 }
 
 async function deleteBrand(formData: FormData) {
@@ -126,7 +134,12 @@ export default async function BrandsPage({ searchParams }: BrandsPageProps) {
             id: true,
             name: true,
             slug: true,
-            ownerUserId: true,
+            owner: {
+              select: {
+                name: true,
+                email: true,
+              },
+            },
             createdAt: true,
           },
         })
@@ -147,7 +160,12 @@ export default async function BrandsPage({ searchParams }: BrandsPageProps) {
             id: true,
             name: true,
             slug: true,
-            ownerUserId: true,
+            owner: {
+              select: {
+                name: true,
+                email: true,
+              },
+            },
             createdAt: true,
           },
         })
@@ -220,34 +238,19 @@ export default async function BrandsPage({ searchParams }: BrandsPageProps) {
                   <TableCell>{brand.name}</TableCell>
                   <TableCell>{brand.slug}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {brand.ownerUserId}
+                    {brand.owner.name ?? brand.owner.email}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {new Date(brand.createdAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
-                      <Dialog>
-                        <DialogTrigger render={<Button variant="outline" size="sm" />}>
-                          Edit
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Edit brand</DialogTitle>
-                            <DialogDescription>
-                              Update the brand name and slug.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <form action={updateBrand} className="grid gap-3">
-                            <input type="hidden" name="brandId" value={brand.id} />
-                            <Input name="name" defaultValue={brand.name} placeholder="Brand name" />
-                            <Input name="slug" defaultValue={brand.slug} placeholder="brand-slug" />
-                            <DialogFooter>
-                              <Button type="submit">Save</Button>
-                            </DialogFooter>
-                          </form>
-                        </DialogContent>
-                      </Dialog>
+                      <BrandEditDialog
+                        brandId={brand.id}
+                        defaultName={brand.name}
+                        defaultSlug={brand.slug}
+                        action={updateBrand}
+                      />
                       <form action={deleteBrand}>
                         <input type="hidden" name="brandId" value={brand.id} />
                         <Button type="submit" variant="destructive" size="sm">
