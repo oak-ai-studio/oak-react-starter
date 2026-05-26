@@ -93,3 +93,19 @@
 - 环境变量优先级：
   - Provider 级 `*_BASE_URL` > `AI_BASE_URL`
 - 运行时统一使用 AI SDK，不在 feature 内直接初始化 provider client。
+
+## 11. 认证与后台框架（已启用）
+
+- 认证模型：邮箱+密码登录（数据库会话）
+- 公共页面：
+  - `/login`
+  - `/dashboard`（后台壳子：左侧边栏 + 右侧内容区）
+- 会话：
+  - `UserSession` 表持久化
+  - httpOnly cookie：`oak_session`
+- 角色：
+  - `ADMIN` 可访问 `/dashboard/admin`
+  - 非 admin 自动重定向到 `/dashboard`
+- 品牌工作区：
+  - 顶部品牌切换器
+  - 切换结果持久化到 `UserPreference.activeBrandId`

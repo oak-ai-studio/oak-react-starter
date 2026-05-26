@@ -23,6 +23,7 @@
 - 新文档优先放入 `docs/`。
 - 数据库相关代码优先通过 Prisma 管理。
 - UI 组件优先复用 `components/ui/` 中的 shadcn 组件。
+- 前端组件选型优先级：先用 shadcn 原生组件，实在不合适再用 Base UI，最后才手搓。
 
 ## 可观测性
 

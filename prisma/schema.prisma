@@ -23,6 +23,7 @@ model User {
   id         String       @id @default(cuid())
   email      String       @unique
   name       String?
+  passwordHash String
   role       PlatformRole @default(USER)
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
@@ -34,6 +35,7 @@ model User {
   serviceDistributors DistributorClient[] @relation("DistributorToClient_Client")
 
   preference UserPreference?
+  sessions   UserSession[]
 }
 
 model Brand {
@@ -88,4 +90,18 @@ model UserPreference {
   activeBrand Brand? @relation("ActiveBrandPreference", fields: [activeBrandId], references: [id], onDelete: SetNull)
 
   @@index([activeBrandId])
+}
+
+model UserSession {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
