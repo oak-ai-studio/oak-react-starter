@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono, Inter } from "next/font/google"
+import Script from "next/script"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -28,6 +29,13 @@ export default function RootLayout({
           {children}
           <Toaster />
         </ThemeProvider>
+        {process.env.NODE_ENV === "development" ? (
+          <Script
+            src="//unpkg.com/react-grab/dist/index.global.js"
+            crossOrigin="anonymous"
+            strategy="beforeInteractive"
+          />
+        ) : null}
       </body>
     </html>
   )
