@@ -1,0 +1,66 @@
+# 协作开发规范（V1）
+
+## 1. 当前范围
+
+- 本阶段先做 3 个功能：
+  - Prompt Volumes
+  - Answer Engine Insights
+  - Agent Enhance
+- `Agent Analytics` 暂缓，不进入当前迭代。
+
+## 2. 团队分工
+
+- 平台 Owner（你）：负责框架集成、Prisma 迁移合并、发布与联调。
+- 功能 Owner A：负责 Prompt Volumes。
+- 功能 Owner B：负责 Answer Engine Insights。
+- 功能 Owner C：负责 Agent Enhance。
+
+## 3. 目录与边界
+
+- `app/`：Next.js 路由与页面壳子（布局、导航、页面入口、API route 入口）。
+- `features/`：按功能模块组织业务代码（每个功能独立目录）。
+- `lib/`：公共基础能力（db、env、logger、utils）。
+
+约束：
+
+- `app` 负责组装，不承载复杂业务逻辑。
+- 各功能模块主要在 `features/<module>/` 内开发。
+- 禁止跨 feature 直接依赖内部实现；跨模块复用走 `lib/`。
+
+## 4. 页面壳子约定
+
+- 在 `app` 中提供统一 dashboard 页面结构：左侧边栏 + 右侧内容区。
+- 侧边栏仅负责导航（切换到各功能路由），不放业务逻辑。
+- 各功能页面在右侧内容区渲染对应 feature 组件。
+
+## 5. 数据与权限约定
+
+- 业务最小原子是 `Brand`，所有功能围绕品牌工作区操作。
+- 所有业务数据表必须带 `brandId`，查询默认按当前品牌过滤。
+- 角色模型：`USER` / `DISTRIBUTOR` / `ADMIN`（详见 `docs/data-model.md`）。
+
+## 6. 分支与提交流程
+
+- `main` 仅通过 PR 合并，禁止直接 push。
+- 分支命名：`feat/<module>-<topic>`。
+- 每个 PR 聚焦单一目标，尽量小步提交。
+- PR 前至少通过：
+  - `bun run typecheck`
+  - `bun run lint`
+  - `bun run db:generate`
+
+## 7. Prisma 协作规则
+
+- 仅平台 Owner 负责最终迁移合并与落库执行。
+- 其他成员可提交 schema 变更建议，但不直接合并冲突 migration。
+- 统一使用 Prisma 6 方案，优先稳定性。
+
+## 8. 测试与联调方式（当前阶段）
+
+- AI 模块默认不强制单元测试（除非明确要求）。
+- 优先做真实流程联调：
+  - 功能页面手测
+  - API 调用验证
+  - 数据落库校验
+  - 日志上下文校验（`requestId` / `brandId` / `userId`）
+
