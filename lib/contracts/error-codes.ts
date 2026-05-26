@@ -1,0 +1,46 @@
+import { z } from "zod"
+
+export const ERROR_CODES = [
+  "VALIDATION_ERROR",
+  "UNAUTHORIZED",
+  "FORBIDDEN",
+  "NOT_FOUND",
+  "CONFLICT",
+  "RATE_LIMITED",
+  "BRAND_SCOPE_REQUIRED",
+  "BRAND_ACCESS_DENIED",
+  "FEATURE_NOT_AVAILABLE",
+  "JOB_NOT_FOUND",
+  "JOB_ALREADY_FINISHED",
+  "JOB_QUEUE_OVERLOADED",
+  "AI_PROVIDER_ERROR",
+  "AI_TIMEOUT",
+  "INTERNAL_ERROR",
+] as const
+
+export const errorCodeSchema = z.enum(ERROR_CODES)
+
+export type ErrorCode = z.infer<typeof errorCodeSchema>
+
+const ERROR_CODE_HTTP_STATUS: Record<ErrorCode, number> = {
+  VALIDATION_ERROR: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  RATE_LIMITED: 429,
+  BRAND_SCOPE_REQUIRED: 400,
+  BRAND_ACCESS_DENIED: 403,
+  FEATURE_NOT_AVAILABLE: 404,
+  JOB_NOT_FOUND: 404,
+  JOB_ALREADY_FINISHED: 409,
+  JOB_QUEUE_OVERLOADED: 429,
+  AI_PROVIDER_ERROR: 502,
+  AI_TIMEOUT: 504,
+  INTERNAL_ERROR: 500,
+}
+
+export function getHttpStatusForErrorCode(code: ErrorCode) {
+  return ERROR_CODE_HTTP_STATUS[code]
+}
+

@@ -64,3 +64,32 @@
   - 数据落库校验
   - 日志上下文校验（`requestId` / `brandId` / `userId`）
 
+## 9. P1 共享协议（已启用）
+
+- 统一错误码：`lib/contracts/error-codes.ts`
+- 统一 API 响应结构：`lib/contracts/api-response.ts`
+- 统一 API 返回工具：`lib/http/response.ts`
+- 统一 Job 契约：`lib/contracts/jobs.ts`
+- Job 接口（内存队列占位）：
+  - `POST /api/jobs`
+  - `GET /api/jobs/:jobId`
+  - `DELETE /api/jobs/:jobId`
+- 各 feature 的输入/输出 schema 文件：
+  - `features/prompt-volumes/contracts.ts`
+  - `features/answer-engine-insights/contracts.ts`
+  - `features/agent-enhance/contracts.ts`
+
+## 10. AI Runtime 共享约束（已启用）
+
+- 统一 AI 运行时入口：`lib/ai/runtime.ts`
+- 统一 Provider 选择与模型解析：`lib/ai/provider.ts`
+- 支持 Provider：
+  - `openai`
+  - `anthropic`
+- 支持 `BASE_URL` 配置（用于代理/网关/私有地址）：
+  - 通用：`AI_BASE_URL`
+  - OpenAI 专用：`OPENAI_BASE_URL`
+  - Anthropic 专用：`ANTHROPIC_BASE_URL`
+- 环境变量优先级：
+  - Provider 级 `*_BASE_URL` > `AI_BASE_URL`
+- 运行时统一使用 AI SDK，不在 feature 内直接初始化 provider client。
