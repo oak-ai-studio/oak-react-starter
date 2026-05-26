@@ -13,10 +13,20 @@ enum PlatformRole {
   ADMIN
 }
 
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
 enum BrandRole {
   OWNER
   EDITOR
   VIEWER
+}
+
+enum DistributorBrandScope {
+  ALL
+  SELECTED
 }
 
 model User {
@@ -25,6 +35,8 @@ model User {
   name       String?
   passwordHash String
   role       PlatformRole @default(USER)
+  status     UserStatus   @default(ACTIVE)
+  brandCreateLimit Int     @default(3)
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
@@ -48,6 +60,7 @@ model Brand {
 
   owner       User               @relation("BrandOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
   memberships BrandMembership[]
+  distributorPermissions DistributorClientBrand[]
 
   activeInPreferences UserPreference[] @relation("ActiveBrandPreference")
 
@@ -72,13 +85,28 @@ model DistributorClient {
   id            String   @id @default(cuid())
   distributorId String
   clientUserId  String
+  brandScope    DistributorBrandScope @default(ALL)
   createdAt     DateTime @default(now())
 
   distributor User @relation("DistributorToClient_Distributor", fields: [distributorId], references: [id], onDelete: Cascade)
   clientUser  User @relation("DistributorToClient_Client", fields: [clientUserId], references: [id], onDelete: Cascade)
+  brandPermissions DistributorClientBrand[]
 
   @@unique([distributorId, clientUserId])
   @@index([clientUserId])
+}
+
+model DistributorClientBrand {
+  id                  String   @id @default(cuid())
+  distributorClientId String
+  brandId             String
+  createdAt           DateTime @default(now())
+
+  distributorClient DistributorClient @relation(fields: [distributorClientId], references: [id], onDelete: Cascade)
+  brand             Brand             @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@unique([distributorClientId, brandId])
+  @@index([brandId])
 }
 
 model UserPreference {

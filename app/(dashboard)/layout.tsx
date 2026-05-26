@@ -49,6 +49,20 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
     redirect("/")
   }
 
+  const navItems = isAdmin(session.user)
+    ? [
+        ...NAV_ITEMS,
+        {
+          title: "Admin",
+          href: "/admin",
+          children: [
+            { title: "Users", href: "/admin/users" },
+            { title: "Permissions", href: "/admin/permissions" },
+          ],
+        },
+      ]
+    : NAV_ITEMS
+
   const accessibleBrandIds = await getAccessibleBrandIds(
     session.user.id,
     session.user.role,
@@ -88,7 +102,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
   return (
     <div className="flex min-h-svh">
       <DashboardSidebar
-        items={NAV_ITEMS}
+        items={navItems}
         pathname={pathname}
         brandSwitcher={
           <BrandSwitcher

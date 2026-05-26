@@ -13,14 +13,18 @@ async function main() {
     where: { email: "admin@example.com" },
     update: {
       role: "ADMIN",
+      status: "ACTIVE",
       name: "Admin",
       passwordHash: adminPassword,
+      brandCreateLimit: 99,
     },
     create: {
       email: "admin@example.com",
       role: "ADMIN",
+      status: "ACTIVE",
       name: "Admin",
       passwordHash: adminPassword,
+      brandCreateLimit: 99,
     },
   })
 
@@ -28,14 +32,18 @@ async function main() {
     where: { email: "distributor@example.com" },
     update: {
       role: "DISTRIBUTOR",
+      status: "ACTIVE",
       name: "Distributor",
       passwordHash: distributorPassword,
+      brandCreateLimit: 20,
     },
     create: {
       email: "distributor@example.com",
       role: "DISTRIBUTOR",
+      status: "ACTIVE",
       name: "Distributor",
       passwordHash: distributorPassword,
+      brandCreateLimit: 20,
     },
   })
 
@@ -43,14 +51,18 @@ async function main() {
     where: { email: "user@example.com" },
     update: {
       role: "USER",
+      status: "ACTIVE",
       name: "User",
       passwordHash: userPassword,
+      brandCreateLimit: 2,
     },
     create: {
       email: "user@example.com",
       role: "USER",
+      status: "ACTIVE",
       name: "User",
       passwordHash: userPassword,
+      brandCreateLimit: 2,
     },
   })
 
@@ -85,6 +97,31 @@ async function main() {
     create: {
       distributorId: distributor.id,
       clientUserId: user.id,
+      brandScope: "SELECTED",
+    },
+  })
+
+  const distributorClient = await prisma.distributorClient.findUniqueOrThrow({
+    where: {
+      distributorId_clientUserId: {
+        distributorId: distributor.id,
+        clientUserId: user.id,
+      },
+    },
+    select: { id: true },
+  })
+
+  await prisma.distributorClientBrand.upsert({
+    where: {
+      distributorClientId_brandId: {
+        distributorClientId: distributorClient.id,
+        brandId: brandA.id,
+      },
+    },
+    update: {},
+    create: {
+      distributorClientId: distributorClient.id,
+      brandId: brandA.id,
     },
   })
 
@@ -141,4 +178,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect()
   })
-

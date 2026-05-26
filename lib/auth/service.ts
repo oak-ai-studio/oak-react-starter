@@ -24,6 +24,9 @@ export async function signInWithPassword(input: {
   if (!user || !verifyPassword(input.password, user.passwordHash)) {
     return null
   }
+  if (user.status !== "ACTIVE") {
+    return null
+  }
 
   const token = createSessionToken()
   const tokenHash = hashSessionToken(token)
@@ -75,4 +78,3 @@ export async function getCurrentUser() {
 export async function seedPasswordHash(password: string) {
   return hashPassword(password)
 }
-

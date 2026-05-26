@@ -26,7 +26,7 @@ import { getCurrentSession } from "@/lib/auth/session"
 import { db } from "@/lib/db"
 
 type BrandsPageProps = {
-  searchParams: Promise<{ q?: string }>
+  searchParams: Promise<{ q?: string; error?: string }>
 }
 
 async function requireSession() {
@@ -43,6 +43,16 @@ async function createBrand(formData: FormData) {
   const slug = String(formData.get("slug") ?? "").trim()
 
   if (!name || !slug) return
+
+  if (session.user.role !== "ADMIN") {
+    const ownedBrandCount = await db.brand.count({
+      where: { ownerUserId: session.user.id },
+    })
+
+    if (ownedBrandCount >= session.user.brandCreateLimit) {
+      redirect("/brands?error=brand_limit_reached")
+    }
+  }
 
   await db.brand.create({
     data: {
@@ -94,6 +104,7 @@ export default async function BrandsPage({ searchParams }: BrandsPageProps) {
   const session = await requireSession()
   const params = await searchParams
   const q = (params.q ?? "").trim()
+  const error = params.error ?? ""
   const manageableBrandIds = await getManageableBrandIds(
     session.user.id,
     session.user.role,
@@ -141,13 +152,30 @@ export default async function BrandsPage({ searchParams }: BrandsPageProps) {
           },
         })
 
+  const ownedBrandCount = await db.brand.count({
+    where: { ownerUserId: session.user.id },
+  })
+  const remainingBrandSlots =
+    session.user.role === "ADMIN"
+      ? "Unlimited"
+      : `${Math.max(session.user.brandCreateLimit - ownedBrandCount, 0)} left`
+
   return (
     <section className="space-y-6">
+      {error === "brand_limit_reached" ? (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          Brand limit reached.
+        </div>
+      ) : null}
+
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-xl font-semibold">Brand Management</h1>
           <p className="text-sm text-muted-foreground">
             Search, create, edit, and delete brands.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Brand slots: {remainingBrandSlots}
           </p>
         </div>
         <BrandCreateDialog action={createBrand} />

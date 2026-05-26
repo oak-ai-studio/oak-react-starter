@@ -1,6 +1,7 @@
 # OAK AEO
 
-帮助用户分析自己品牌、竞品在AI模型中的出现/曝光度。
+## 项目描述
+帮助用户分析自己品牌、竞品在 AI 模型中的出现/曝光度。
 
 系统分为2个阶段，4个功能：
 
@@ -29,3 +30,23 @@
 所处环节：效果度量与 ROI 转化（相当于传统 SEO 的 Google Analytics 流量分析）。
 
 具体做什么：当 AI 流量真正进入你的网站，或者 Agent 替用户完成了购买后，进行数据分析。它主要统计：有哪些流量或转化是由 AI Agent 贡献的？哪些 Agent 带来的客户最精准？ 从而评估整个 GEO 战略的最终回报率。
+
+## 如何部署
+1. 配置 PostgreSQL 和环境变量，至少准备 `DATABASE_URL`。
+2. 安装依赖：`bun install`
+3. 初始化数据库：`bun run db:generate`，然后执行 `bun run db:migrate`
+4. 导入初始数据：`bun run db:seed`
+5. 生产环境构建并启动：`bun run build`，`bun run start`
+
+## 如何启动
+1. 复制 `.env.example` 为 `.env.local`，并填写必要配置。
+2. 执行 `bun install`
+3. 执行 `bun run db:generate`
+4. 执行 `bun run db:migrate`
+5. 执行 `bun run db:seed`
+6. 执行 `bun run dev`
+
+## 初始用户名密码
+- 管理员：`admin@example.com` / `admin123456`
+- 渠道商：`distributor@example.com` / `dist123456`
+- 普通用户：`user@example.com` / `user123456`

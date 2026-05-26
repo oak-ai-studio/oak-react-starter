@@ -23,7 +23,7 @@ export async function getCurrentSession() {
 
   if (!session) return null
   if (session.expiresAt <= new Date()) return null
+  if (session.user.status !== "ACTIVE") return null
 
   return session
 }
-
